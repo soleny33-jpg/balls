@@ -7,8 +7,17 @@
 <meta name="format-detection" content="telephone=no">
 <title>Balls in a Row / Шары в ряд</title>
 
-<!-- Yandex Games SDK -->
-<script src="https://yandex.ru/games/sdk/v2"></script>
+<!-- VK Bridge: Инициализация СРАЗУ после загрузки библиотеки -->
+<script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+<script>
+  if (typeof vkBridge !== 'undefined') {
+    vkBridge.send('VKWebAppInit')
+      .then(data => console.log('VK Bridge init OK:', data))
+      .catch(err => console.error('VK Bridge init FAILED:', err));
+  } else {
+    console.error('VK Bridge library not loaded!');
+  }
+</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -187,36 +196,13 @@
     .hud, .controls { width: min(85vh, 480px); }
     .controls { display: flex; flex-wrap: nowrap; }
   }
-  
-  /* ИСПРАВЛЕНИЕ ДЛЯ МОБИЛЬНЫХ: Заменили Grid на Flex для автоматического заполнения пустот */
   @media (max-width: 650px) {
     .title-wrap.in-game { margin-top: 0.5vh; margin-bottom: 0.5vh; }
     .title-wrap.in-game .game-title { font-size: clamp(18px, 5vw, 28px); }
-    
-    /* HUD теперь Flexbox, чтобы динамически подстраиваться под скрытые блоки */
-    .hud { 
-      display: flex; 
-      flex-wrap: nowrap; 
-      gap: 4px; 
-      width: 98vw; 
-      padding: 0 1px; 
-    }
-    .btn-home { width: 36px; height: 100%; min-height: 34px; border-radius: 10px; flex-shrink: 0; }
-    .stat { min-width: 0; padding: 4px 1px; border-radius: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; flex: 1; }
-    .stat .label { font-size: 7px; letter-spacing: 0px; }
-    .stat .value { font-size: 13px; }
-
-    /* Кнопки внизу в 2 ряда по 3 штуки */
-    .controls { 
-      display: grid; 
-      grid-template-columns: repeat(3, 1fr); 
-      gap: 5px; 
-      width: 98vw; 
-      margin-top: 4px; 
-    }
+    .hud { display: grid; grid-template-columns: 36px 36px repeat(4, 1fr); gap: 3px; width: 98vw; padding: 0 1px; }
+    .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 98vw; margin-top: 4px; }
     .controls button { padding: 6px 2px; border-radius: 10px; }
   }
-  
   @media (max-width: 380px) {
     .stat .label { font-size: 6px; letter-spacing: 0; }
     .stat .value { font-size: 11px; }
@@ -291,22 +277,6 @@
   <div id="mockAdTimer">3</div>
   <button id="mockAdCloseBtn" style="background:#333; color:#aaa; border:2px solid #555;" disabled>Подождите...</button>
 </div>
-
-<!-- VK Bridge -->
-<script>
-(function() {
-  var vkScript = document.createElement('script');
-  vkScript.src = 'https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js';
-  vkScript.async = true;
-  vkScript.onload = function() {
-    try {
-      if (typeof vkBridge !== 'undefined') vkBridge.send('VKWebAppInit').catch(function(){});
-    } catch(e) {}
-  };
-  vkScript.onerror = function() {};
-  document.head.appendChild(vkScript);
-})();
-</script>
 
 <!-- Основной скрипт игры -->
 <script>
@@ -391,24 +361,9 @@
     if (typeof sfx !== 'undefined') sfx.select();
   }
 
-  async function initSDK() {
-    let detectedLang = localStorage.getItem('balls_lang');
-    
-    if (!detectedLang) {
-      try {
-        if (typeof YaGames !== 'undefined') {
-          const ysdk = await YaGames.init();
-          detectedLang = ysdk.environment.i18n.lang;
-        }
-      } catch (e) {
-        console.warn('Yandex SDK not available, using default lang.', e);
-      }
-    }
-    
-    if (!detectedLang || !translations[detectedLang]) {
-      detectedLang = 'ru';
-    }
-    
+  function initLang() {
+    let detectedLang = localStorage.getItem('balls_lang') || 'ru';
+    if (!translations[detectedLang]) detectedLang = 'ru';
     applyLanguage(detectedLang);
   }
 
@@ -1881,9 +1836,8 @@
   });
 
   // Запуск
-  initSDK().then(() => {
-    try { showStartMenu(); } catch(e) { console.error(e); }
-  });
+  initLang();
+  try { showStartMenu(); } catch(e) { console.error(e); }
 })();
 </script>
 </body>
