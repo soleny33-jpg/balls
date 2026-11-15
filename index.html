@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#03000d">
 <meta name="format-detection" content="telephone=no">
-<title>Шары в ряд</title>
+<title>Balls in a Row / Шары в ряд</title>
+
+<!-- Yandex Games SDK -->
+<script src="https://yandex.ru/games/sdk/v2"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -178,29 +181,31 @@
   /* ==========================================
      АДАПТИВНОСТЬ (МЕДИА-ЗАПРОСЫ)
      ========================================== */
-
-  /* ЛАНДШАФТНЫЙ РЕЖИМ (ТЕЛЕФОН БОКОМ) */
   @media (orientation: landscape) and (max-height: 540px) {
     .title-wrap.in-game { display: none; }
     #board { width: min(85vh, 480px); max-height: none; aspect-ratio: 1 / 1; }
     .hud, .controls { width: min(85vh, 480px); }
     .controls { display: flex; flex-wrap: nowrap; }
   }
-
-  /* СМАРТФОНЫ (УЗКИЕ ЭКРАНЫ) */
+  
+  /* ИСПРАВЛЕНИЕ ДЛЯ МОБИЛЬНЫХ: Заменили Grid на Flex для автоматического заполнения пустот */
   @media (max-width: 650px) {
     .title-wrap.in-game { margin-top: 0.5vh; margin-bottom: 0.5vh; }
     .title-wrap.in-game .game-title { font-size: clamp(18px, 5vw, 28px); }
     
-    /* HUD в виде компактной сетки */
+    /* HUD теперь Flexbox, чтобы динамически подстраиваться под скрытые блоки */
     .hud { 
-      display: grid; 
-      grid-template-columns: 36px repeat(5, 1fr); 
-      gap: 3px; 
+      display: flex; 
+      flex-wrap: nowrap; 
+      gap: 4px; 
       width: 98vw; 
       padding: 0 1px; 
     }
-    
+    .btn-home { width: 36px; height: 100%; min-height: 34px; border-radius: 10px; flex-shrink: 0; }
+    .stat { min-width: 0; padding: 4px 1px; border-radius: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; flex: 1; }
+    .stat .label { font-size: 7px; letter-spacing: 0px; }
+    .stat .value { font-size: 13px; }
+
     /* Кнопки внизу в 2 ряда по 3 штуки */
     .controls { 
       display: grid; 
@@ -211,22 +216,17 @@
     }
     .controls button { padding: 6px 2px; border-radius: 10px; }
   }
-
-  /* ОЧЕНЬ МАЛЕНЬКИЕ ЭКРАНЫ (iPhone SE и т.д.) */
+  
   @media (max-width: 380px) {
     .stat .label { font-size: 6px; letter-spacing: 0; }
     .stat .value { font-size: 11px; }
     .controls button { padding: 5px 1px; }
   }
-
-  /* ПЛАНШЕТЫ */
   @media (min-width: 651px) and (max-width: 1024px) {
     #board { width: min(85vw, calc(100dvh - 260px), 700px); max-height: none; aspect-ratio: 1 / 1; }
     .hud, .controls { width: min(85vw, 700px); }
     .controls { display: flex; flex-wrap: nowrap; }
   }
-
-  /* ПК И НОУТБУКИ (ШИРОКИЕ ЭКРАНЫ) */
   @media (min-width: 1025px) {
     #board { width: min(75vw, calc(100dvh - 280px), 750px); max-height: none; aspect-ratio: 1 / 1; }
     .hud, .controls { width: min(75vw, 750px); }
@@ -245,53 +245,54 @@
 </div>
 
 <div class="title-wrap" id="mainTitle">
-  <div class="game-title">ШАРЫ В РЯД</div>
-  <div class="game-subtitle"><span id="subtitleText">ВЫБОР РЕЖИМА</span></div>
+  <div class="game-title" data-i18n="gameTitle">ШАРЫ В РЯД</div>
+  <div class="game-subtitle"><span id="subtitleText" data-i18n="subtitleGame">ВЫБОР РЕЖИМА</span></div>
 </div>
 
 <div class="game-ui" id="gameUI">
   <div class="hud">
+    <button class="btn-home" id="langBtn" style="font-size: 16px;">🌐</button>
     <button class="btn-home" id="homeBtn">🏠</button>
-    <div class="stat"><div class="label">Уровень</div><div class="value" id="levelVal">1</div></div>
-    <div class="stat moves-stat" id="movesStat"><div class="label">Ходы</div><div class="value" id="movesVal">24</div></div>
-    <div class="stat"><div class="label">Очки</div><div class="value" id="scoreVal">0</div></div>
-    <div class="stat goal"><div class="label">Цель</div><div class="value" id="goalVal">500</div></div>
-    <div class="stat coins"><div class="label">Монеты</div><div class="value" id="coinsVal">5</div></div>
+    <div class="stat"><div class="label" data-i18n="hudLevel">Уровень</div><div class="value" id="levelVal">1</div></div>
+    <div class="stat moves-stat" id="movesStat"><div class="label" data-i18n="hudMoves">Ходы</div><div class="value" id="movesVal">24</div></div>
+    <div class="stat"><div class="label" data-i18n="hudScore">Очки</div><div class="value" id="scoreVal">0</div></div>
+    <div class="stat goal"><div class="label" data-i18n="hudGoal">Цель</div><div class="value" id="goalVal">500</div></div>
+    <div class="stat coins"><div class="label" data-i18n="hudCoins">Монеты</div><div class="value" id="coinsVal">5</div></div>
   </div>
   <div class="board-wrap">
     <div id="board"></div>
   </div>
   <div class="controls">
-    <!-- Идеальная структура для центрирования на всех экранах -->
-    <button id="hintBtn"><span class="btn-icon">💡</span><span class="btn-label">Подсказка</span><small class="btn-price">(1 🪙)</small></button>
-    <button id="shuffleBtn"><span class="btn-icon">🔄</span><span class="btn-label">Перемес</span><small class="btn-price">(1 🪙)</small></button>
-    <button id="hammerBtn"><span class="btn-icon">🔨</span><span class="btn-label">Молоток</span><small class="btn-price">(1 🪙)</small></button>
-    <button id="vacuumBtn"><span class="btn-icon">🌀</span><span class="btn-label">Вакуум</span><small class="btn-price">(1 🪙)</small></button>
-    <button id="ultimateBtn"><span class="btn-icon">⭐</span><span class="btn-label">Ульта</span><small class="btn-price">(1 🪙)</small></button>
-    <button id="adBtn" class="btn-ad"><span class="btn-icon">📺</span><span class="btn-label">+2 🪙</span></button>
+    <button id="hintBtn"><span class="btn-icon">💡</span><span class="btn-label" data-i18n="btnHint">Подсказка</span><small class="btn-price" data-i18n="btnPrice">(1 🪙)</small></button>
+    <button id="shuffleBtn"><span class="btn-icon">🔄</span><span class="btn-label" data-i18n="btnShuffle">Перемес</span><small class="btn-price" data-i18n="btnPrice">(1 🪙)</small></button>
+    <button id="hammerBtn"><span class="btn-icon">🔨</span><span class="btn-label" data-i18n="btnHammer">Молоток</span><small class="btn-price" data-i18n="btnPrice">(1 🪙)</small></button>
+    <button id="vacuumBtn"><span class="btn-icon">🌀</span><span class="btn-label" data-i18n="btnVacuum">Вакуум</span><small class="btn-price" data-i18n="btnPrice">(1 🪙)</small></button>
+    <button id="ultimateBtn"><span class="btn-icon">⭐</span><span class="btn-label" data-i18n="btnUltimate">Ульта</span><small class="btn-price" data-i18n="btnPrice">(1 🪙)</small></button>
+    <button id="adBtn" class="btn-ad"><span class="btn-icon">📺</span><span class="btn-label" data-i18n="btnAd">+2 🪙</span></button>
   </div>
 </div>
 
 <div id="overlay">
   <div class="modal">
     <div id="staticTitle" class="modal-title-wrap">
-      <div class="game-title">ШАРЫ В РЯД</div>
-      <div class="game-subtitle"><span>Выбор режима</span></div>
+      <div class="game-title" data-i18n="gameTitle">ШАРЫ В РЯД</div>
+      <div class="game-subtitle"><span data-i18n="subtitleGame">Выбор режима</span></div>
     </div>
-    <h2 id="modalTitle" style="display:none;">Добро пожаловать!</h2>
+    <h2 id="modalTitle" style="display:none;" data-i18n="modalWelcome">Добро пожаловать!</h2>
     
-    <div id="modalText" class="modal-text">Выбери режим игры:</div>
+    <div id="modalText" class="modal-text" data-i18n="modalChooseMode">Выбери режим игры:</div>
     
     <div class="modal-buttons" id="modalButtons"></div>
   </div>
 </div>
 
 <div id="mockAdOverlay">
-  <h2 style="margin-bottom: 20px; font-size: 24px; color: #ffd700;">РЕКЛАМА</h2>
+  <h2 style="margin-bottom: 20px; font-size: 24px; color: #ffd700;">РЕКЛАМА / AD</h2>
   <div id="mockAdTimer">3</div>
   <button id="mockAdCloseBtn" style="background:#333; color:#aaa; border:2px solid #555;" disabled>Подождите...</button>
 </div>
 
+<!-- VK Bridge -->
 <script>
 (function() {
   var vkScript = document.createElement('script');
@@ -307,10 +308,113 @@
 })();
 </script>
 
+<!-- Основной скрипт игры -->
 <script>
 (() => {
   'use strict';
 
+  // ==========================================
+  // ЛОКАЛИЗАЦИЯ (i18n)
+  // ==========================================
+  const translations = {
+    ru: {
+      gameTitle: "ШАРЫ В РЯД", subtitleGame: "ВЫБОР РЕЖИМА", subtitleClassic: "КЛАССИК", subtitleModern: "МОДЕРН", subtitleEdge: "НА ПРЕДЕЛЕ",
+      hudLevel: "Уровень", hudMoves: "Ходы", hudScore: "Очки", hudGoal: "Цель", hudCoins: "Монеты",
+      btnHint: "Подсказка", btnShuffle: "Перемес", btnHammer: "Молоток", btnVacuum: "Вакуум", btnUltimate: "Ульта", btnPrice: "(1 🪙)", btnAd: "+2 🪙",
+      modalWelcome: "Добро пожаловать!", modalChooseMode: "Выбери режим игры:", modalRules: "ПРАВИЛА ИГРЫ", modalBack: "Назад", modalContinue: "▶ Продолжить",
+      modalClassic: "▶ Классик", modalModern: "▶ Модерн", modalEdge: "🔥 На пределе", modalRulesBtn: "📖 Правила игры",
+      comboUltimate: "УЛЬТА!", comboMiniUltimate: "МИНИ-УЛЬТА!", comboBlast5: "ВЗРЫВ 5x5!", comboBlast6: "МЕГА-ВЗРЫВ 6x6!", comboMax: "МАКС ВЗРЫВ!",
+      popupCoins: "+2 🪙", popupMoves: "+3 хода",
+      modalNoCoins: "Мало монет! 🪙", modalNoCoinsDesc: "Посмотри рекламу и получи 2 монеты.", btnWatch: "Смотреть", btnClaimCoins: "Забрать 2 🪙", btnClaimMoves: "Забрать +3 хода", adWait: "Подождите...",
+      modalMovesEnd: "Ходы закончились! ⏳", modalMovesEndDesc: "Вы не успели набрать нужное количество очков. Получить <b style=\"color:#ffd700\">3 дополнительных хода</b> за просмотр рекламы?", btnGetMoves: "📺 +3 хода", btnRestart: "Начать заново",
+      modalLevelUp: "Уровень пройден! 🎉", modalLevelUpDesc: "Следующая цель: ", btnNext: "Дальше",
+      modalNoMoves: "Нет ходов! 🔀", modalNoMovesDesc: "Перемешиваем поле...", btnOk: "Ок",
+      modalGameOver: "Игра окончена! 💀", modalGameOverDesc: "Вы не успели набрать нужное количество очков.",
+      rulesClassicTitle: "▶ КЛАССИК", rulesClassicDesc: "Собирайте 3 и более шара в ряд. 4 шара = Мини-ульта (крестик), 5 шаров = Ульта (звезда). Кликайте по ним, чтобы взорвать! Блокеры появляются с 3-го уровня.",
+      rulesModernTitle: "▶ МОДЕРН", rulesModernDesc: "Всё как в Классике, но Г-образные фигуры (пересечения) тоже дают Ульту. Ульту можно взорвать кликом ИЛИ свайпнув к ней 3 шара её цвета.",
+      rulesEdgeTitle: "🔥 НА ПРЕДЕЛЕ", rulesEdgeDesc: "Успейте набрать нужное количество очков за ограниченное число ходов! Ульты здесь появляются, но их может не хватить. Считайте каждый ход и не брезгуйте бустерами.",
+      rulesPowerTitle: "🪙 МОНЕТЫ И БУСТЕРЫ", rulesPowerDesc: "За просмотр рекламы (кнопка 📺) дают 2 монеты. Тратьте их на Молоток, Вакуум и Ульту. Подсказка и Перемешивание тоже стоят 1 монету.",
+      lvl: "Ур."
+    },
+    en: {
+      gameTitle: "BALLS IN A ROW", subtitleGame: "CHOOSE MODE", subtitleClassic: "CLASSIC", subtitleModern: "MODERN", subtitleEdge: "EDGE",
+      hudLevel: "Level", hudMoves: "Moves", hudScore: "Score", hudGoal: "Goal", hudCoins: "Coins",
+      btnHint: "Hint", btnShuffle: "Shuffle", btnHammer: "Hammer", btnVacuum: "Vacuum", btnUltimate: "Ultimate", btnPrice: "(1 🪙)", btnAd: "+2 🪙",
+      modalWelcome: "Welcome!", modalChooseMode: "Choose game mode:", modalRules: "RULES", modalBack: "Back", modalContinue: "▶ Continue",
+      modalClassic: "▶ Classic", modalModern: "▶ Modern", modalEdge: "🔥 Edge", modalRulesBtn: "📖 Rules",
+      comboUltimate: "ULTIMATE!", comboMiniUltimate: "MINI ULTIMATE!", comboBlast5: "BLAST 5x5!", comboBlast6: "MEGA BLAST 6x6!", comboMax: "MAX BLAST!",
+      popupCoins: "+2 🪙", popupMoves: "+3 moves",
+      modalNoCoins: "Low coins! 🪙", modalNoCoinsDesc: "Watch an ad and get 2 coins.", btnWatch: "Watch", btnClaimCoins: "Claim 2 🪙", btnClaimMoves: "Claim +3 moves", adWait: "Please wait...",
+      modalMovesEnd: "Out of moves! ⏳", modalMovesEndDesc: "You didn't reach the goal. Get <b style=\"color:#ffd700\">3 extra moves</b> by watching an ad?", btnGetMoves: "📺 +3 moves", btnRestart: "Restart",
+      modalLevelUp: "Level passed! 🎉", modalLevelUpDesc: "Next goal: ", btnNext: "Next",
+      modalNoMoves: "No moves! 🔀", modalNoMovesDesc: "Shuffling...", btnOk: "Ok",
+      modalGameOver: "Game Over! 💀", modalGameOverDesc: "You didn't reach the goal.",
+      rulesClassicTitle: "▶ CLASSIC", rulesClassicDesc: "Match 3+ balls. 4 balls = Mini-ultimate (cross), 5 balls = Ultimate (star). Tap them to explode! Blockers appear from level 3.",
+      rulesModernTitle: "▶ MODERN", rulesModernDesc: "Like Classic, but L-shaped matches also give Ultimate. You can explode Ultimate by tapping OR swiping 3 matching balls to it.",
+      rulesEdgeTitle: "🔥 EDGE", rulesEdgeDesc: "Score the required points within a limited number of moves! Ultimates appear, but might not be enough. Count every move and don't ignore boosters.",
+      rulesPowerTitle: "🪙 COINS & BOOSTERS", rulesPowerDesc: "Watch ads (📺) for 2 coins. Spend them on Hammer, Vacuum, and Ultimate. Hints and Shuffles cost 1 coin.",
+      lvl: "Lvl"
+    }
+  };
+
+  let currentLang = 'ru';
+  let t = translations[currentLang];
+
+  function applyLanguage(lang) {
+    currentLang = translations[lang] ? lang : 'ru';
+    t = translations[currentLang];
+    localStorage.setItem('balls_lang', currentLang);
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (t[key]) el.innerHTML = t[key];
+    });
+
+    if (gameMode === 'classic') subtitleText.textContent = t.subtitleClassic;
+    else if (gameMode === 'modern') subtitleText.textContent = t.subtitleModern;
+    else if (gameMode === 'edge') subtitleText.textContent = t.subtitleEdge;
+    else subtitleText.textContent = t.subtitleGame;
+
+    if (overlay.classList.contains('show')) {
+      if (gameUI.classList.contains('active')) {
+        if (staticTitle.style.display !== 'none') {
+           showStartMenu();
+        }
+      } else {
+        showStartMenu();
+      }
+    }
+  }
+
+  function toggleLanguage() {
+    applyLanguage(currentLang === 'ru' ? 'en' : 'ru');
+    if (typeof sfx !== 'undefined') sfx.select();
+  }
+
+  async function initSDK() {
+    let detectedLang = localStorage.getItem('balls_lang');
+    
+    if (!detectedLang) {
+      try {
+        if (typeof YaGames !== 'undefined') {
+          const ysdk = await YaGames.init();
+          detectedLang = ysdk.environment.i18n.lang;
+        }
+      } catch (e) {
+        console.warn('Yandex SDK not available, using default lang.', e);
+      }
+    }
+    
+    if (!detectedLang || !translations[detectedLang]) {
+      detectedLang = 'ru';
+    }
+    
+    applyLanguage(detectedLang);
+  }
+
+  // ==========================================
+  // ЛОГИКА ИГРЫ
+  // ==========================================
   const SIZE = 8;
   const COLORS = [
     { main:'rgba(255, 10, 20, 0.85)', light:'rgba(255, 100, 100, 1)', dark:'rgba(100, 0, 0, 0.95)' },
@@ -324,26 +428,10 @@
   const BALL_RATIO = 0.94;
 
   const EDGE_LEVELS = [
-    { moves: 24, goal: 2400 },
-    { moves: 22, goal: 2640 },
-    { moves: 26, goal: 2860 },
-    { moves: 18, goal: 2700 },
-    { moves: 24, goal: 3120 },
-    { moves: 16, goal: 2560 },
-    { moves: 22, goal: 3080 },
-    { moves: 18, goal: 3060 },
-    { moves: 20, goal: 3000 },
-    { moves: 24, goal: 3360 },
-    { moves: 18, goal: 2880 },
-    { moves: 26, goal: 3380 },
-    { moves: 16, goal: 2720 },
-    { moves: 22, goal: 3300 },
-    { moves: 20, goal: 3200 },
-    { moves: 24, goal: 3600 },
-    { moves: 18, goal: 3240 },
-    { moves: 26, goal: 3640 },
-    { moves: 20, goal: 3400 },
-    { moves: 22, goal: 3520 }
+    { moves: 24, goal: 2400 }, { moves: 22, goal: 2640 }, { moves: 26, goal: 2860 }, { moves: 18, goal: 2700 }, { moves: 24, goal: 3120 },
+    { moves: 16, goal: 2560 }, { moves: 22, goal: 3080 }, { moves: 18, goal: 3060 }, { moves: 20, goal: 3000 }, { moves: 24, goal: 3360 },
+    { moves: 18, goal: 2880 }, { moves: 26, goal: 3380 }, { moves: 16, goal: 2720 }, { moves: 22, goal: 3300 }, { moves: 20, goal: 3200 },
+    { moves: 24, goal: 3600 }, { moves: 18, goal: 3240 }, { moves: 26, goal: 3640 }, { moves: 20, goal: 3400 }, { moves: 22, goal: 3520 }
   ];
 
   function getEdgeLevelData(lvl) {
@@ -472,7 +560,7 @@
 
   function updateMovesUI() {
     if (gameMode === 'edge') {
-      movesStat.style.display = 'block';
+      movesStat.style.display = 'flex';
       movesEl.textContent = movesLeft;
       if (movesLeft <= 5 && movesLeft > 0) {
         movesStat.classList.add('danger');
@@ -580,14 +668,13 @@
     }
   }
 
-  // ИСПРАВЛЕНИЕ: Функция теперь принимает кастомный текст для кнопки
-  function showMockAd(onReward, btnText = 'Забрать 2 🪙') {
+  function showMockAd(onReward, btnText = t.btnClaimCoins) {
     mockAdOverlay.classList.add('show');
     mockAdCloseBtn.disabled = true;
     mockAdCloseBtn.style.background = '#333';
     mockAdCloseBtn.style.color = '#aaa';
     mockAdCloseBtn.style.border = '2px solid #555';
-    mockAdCloseBtn.textContent = 'Подождите...';
+    mockAdCloseBtn.textContent = t.adWait;
     
     let timeLeft = 3;
     mockAdTimerEl.textContent = timeLeft;
@@ -602,7 +689,7 @@
         mockAdCloseBtn.style.background = 'linear-gradient(180deg, #00e6a8 0%, #00a36c 100%)';
         mockAdCloseBtn.style.color = '#00382a';
         mockAdCloseBtn.style.border = '2px solid #a8ffdf';
-        mockAdCloseBtn.innerHTML = btnText; // Используем переданный текст
+        mockAdCloseBtn.innerHTML = btnText;
       }
     }, 1000);
 
@@ -614,12 +701,12 @@
   }
 
   function requestCoins(onSuccess) {
-    showModal('Мало монет! 🪙', 'Посмотри рекламу и получи 2 монеты.', 'Смотреть', () => {
+    showModal(t.modalNoCoins, t.modalNoCoinsDesc, t.btnWatch, () => {
       showMockAd(() => {
         coins += 2;
         updateCoinsUI();
         sfx.coin();
-        addPopupText('+2 🪙', 'float-score', boardEl.clientWidth / 2, boardEl.clientHeight / 2, 'clamp(24px, 8vw, 48px)');
+        addPopupText(t.popupCoins, 'float-score', boardEl.clientWidth / 2, boardEl.clientHeight / 2, 'clamp(24px, 8vw, 48px)');
         if (onSuccess) onSuccess();
       });
     });
@@ -1000,7 +1087,7 @@
       }
     });
     const boardRect = boardEl.getBoundingClientRect();
-    addPopupText('УЛЬТА!', 'combo-text combo-5', boardRect.width / 2, boardRect.height / 2, 'clamp(40px, 12vw, 80px)');
+    addPopupText(t.comboUltimate, 'combo-text combo-5', boardRect.width / 2, boardRect.height / 2, 'clamp(40px, 12vw, 80px)');
     addScore(targets.length * 30, targets);
     await sleep(380);
     targets.forEach(({r, c}) => { if (grid[r][c]) { if (grid[r][c].el) grid[r][c].el.remove(); grid[r][c] = null; } });
@@ -1021,7 +1108,7 @@
     triggerShockwave(c * cellSize + cellSize/2, r * cellSize + cellSize/2, cellSize * 5, '#ffcc00');
     spawnParticleBurst(c * cellSize + cellSize/2, r * cellSize + cellSize/2, 15, '#ffcc00', '#ff8800');
     const boardRect = boardEl.getBoundingClientRect();
-    addPopupText('МИНИ-УЛЬТА!', 'combo-text combo-4', boardRect.width / 2, boardRect.height / 2, 'clamp(22px, 7vw, 48px)');
+    addPopupText(t.comboMiniUltimate, 'combo-text combo-4', boardRect.width / 2, boardRect.height / 2, 'clamp(22px, 7vw, 48px)');
     targets.forEach(({r, c}) => {
       if (grid[r][c] && grid[r][c].el) {
         grid[r][c].el.classList.add('matching');
@@ -1042,7 +1129,7 @@
     triggerShockwave(cx, cy, cellSize * 5, '#ffcc00');
     spawnParticleBurst(cx, cy, 15, '#ffcc00', '#ff3300');
     const boardRect = boardEl.getBoundingClientRect();
-    addPopupText('ВЗРЫВ 5x5!', 'combo-text combo-4', boardRect.width / 2, boardRect.height / 2, 'clamp(18px, 5.5vw, 38px)');
+    addPopupText(t.comboBlast5, 'combo-text combo-4', boardRect.width / 2, boardRect.height / 2, 'clamp(18px, 5.5vw, 38px)');
     const targets = [];
     for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
       const tr = centerR + dr, tc = centerC + dc;
@@ -1065,7 +1152,7 @@
     spawnParticleBurst(cx, cy, 20, '#00f0ff', '#ff2a99');
     setTimeout(() => spawnParticleBurst(cx, cy, 10, '#00f0ff', '#ffd700'), 200);
     const boardRect = boardEl.getBoundingClientRect();
-    addPopupText('МЕГА-ВЗРЫВ 6x6!', 'combo-text combo-5', boardRect.width / 2, boardRect.height / 2, 'clamp(16px, 5vw, 36px)');
+    addPopupText(t.comboBlast6, 'combo-text combo-5', boardRect.width / 2, boardRect.height / 2, 'clamp(16px, 5vw, 36px)');
     const targets = [];
     for (let dr = -2; dr <= 3; dr++) for (let dc = -2; dc <= 3; dc++) {
       const tr = centerR + dr, tc = centerC + dc;
@@ -1092,7 +1179,7 @@
     setTimeout(() => spawnParticleBurst(cx, cy, 15, '#ff2a99', '#ffd700'), 200);
     setTimeout(() => spawnParticleBurst(cx, cy, 10, '#ffffff', '#ffd700'), 400);
     const boardRect = boardEl.getBoundingClientRect();
-    addPopupText('МАКС ВЗРЫВ!', 'combo-text combo-5', boardRect.width / 2, boardRect.height / 2, 'clamp(20px, 6vw, 44px)');
+    addPopupText(t.comboMax, 'combo-text combo-5', boardRect.width / 2, boardRect.height / 2, 'clamp(20px, 6vw, 44px)');
     const targets = [];
     for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
       if (grid[r][c]) { if (grid[r][c].el) grid[r][c].el.classList.add('matching'); targets.push({ r, c }); }
@@ -1306,7 +1393,7 @@
 
       saveProgress();
 
-      showModal('Уровень пройден! 🎉', 'Следующая цель: ' + goal, 'Дальше', () => {
+      showModal(t.modalLevelUp, t.modalLevelUpDesc + goal, t.btnNext, () => {
         gameStateLock = false;
         startGame(gameMode, false); 
       });
@@ -1322,7 +1409,7 @@
       
       gameStateLock = true;
       sfx.gameover();
-      showModal('Игра окончена! 💀', 'Вы не успели набрать нужное количество очков.', 'Начать заново', () => {
+      showModal(t.modalGameOver, t.modalGameOverDesc, t.btnRestart, () => {
         resetEdgeGame();
       });
       return;
@@ -1331,7 +1418,7 @@
     if (!hasPossibleMoves()) {
       gameStateLock = true;
       setTimeout(() => {
-        showModal('Нет ходов! 🔀', 'Перемешиваем поле...', 'Ок', () => {
+        showModal(t.modalNoMoves, t.modalNoMovesDesc, t.btnOk, () => {
           gameStateLock = false;
           shuffleBoard();
         });
@@ -1343,15 +1430,14 @@
     staticTitle.style.display = 'none';
     modalTitle.style.display = 'block';
     modalButtons.innerHTML = '';
-    modalTitle.innerHTML = 'Ходы закончились! ⏳';
-    modalText.innerHTML = 'Вы не успели набрать нужное количество очков. Получить <b style="color:#ffd700">3 дополнительных хода</b> за просмотр рекламы?';
+    modalTitle.innerHTML = t.modalMovesEnd;
+    modalText.innerHTML = t.modalMovesEndDesc;
     
     const btnAd = document.createElement('button');
     btnAd.className = 'btn-continue';
-    btnAd.innerHTML = '📺 +3 хода';
+    btnAd.innerHTML = t.btnGetMoves;
     btnAd.onclick = () => {
       overlay.classList.remove('show');
-      // ИСПРАВЛЕНИЕ: Передаем текст 'Забрать +3 хода' в функцию рекламы
       showMockAd(() => {
         extraMovesUsed = true;
         movesLeft = 3;
@@ -1359,15 +1445,15 @@
         gameStateLock = false;
         sfx.power();
         
-        addPopupText('+3 хода', 'float-score', boardEl.clientWidth / 2, boardEl.clientHeight / 2, 'clamp(24px, 8vw, 48px)');
+        addPopupText(t.popupMoves, 'float-score', boardEl.clientWidth / 2, boardEl.clientHeight / 2, 'clamp(24px, 8vw, 48px)');
         checkGameState();
-      }, 'Забрать +3 хода');
+      }, t.btnClaimMoves);
     };
     modalButtons.appendChild(btnAd);
     
     const btnEnd = document.createElement('button');
     btnEnd.className = 'btn-mode-edge';
-    btnEnd.innerHTML = 'Начать заново';
+    btnEnd.innerHTML = t.btnRestart;
     btnEnd.onclick = () => {
       overlay.classList.remove('show');
       resetEdgeGame();
@@ -1590,10 +1676,12 @@
       coins += 2;
       updateCoinsUI();
       sfx.coin();
-      addPopupText('+2 🪙', 'float-score', boardEl.clientWidth / 2, boardEl.clientHeight / 2, 'clamp(24px, 8vw, 48px)');
-    });
+      addPopupText(t.popupCoins, 'float-score', boardEl.clientWidth / 2, boardEl.clientHeight / 2, 'clamp(24px, 8vw, 48px)');
+    }, t.btnClaimCoins);
   });
 
+  document.getElementById('langBtn').addEventListener('click', toggleLanguage);
+  
   document.getElementById('homeBtn').addEventListener('click', () => {
     if (isProcessing) return;
     saveProgress();
@@ -1633,28 +1721,28 @@
     overlay.classList.add('show');
     staticTitle.style.display = 'none';
     modalTitle.style.display = 'block';
-    modalTitle.innerHTML = 'ПРАВИЛА ИГРЫ';
+    modalTitle.innerHTML = t.modalRules;
     
     modalText.innerHTML = `
       <div class="rules-text">
-        <span class="mode-title classic">▶ КЛАССИК</span>
-        Собирайте 3 и более шара в ряд. 4 шара = Мини-ульта (крестик), 5 шаров = Ульта (звезда). Кликайте по ним, чтобы взорвать! Блокеры появляются с 3-го уровня.
+        <span class="mode-title classic">${t.rulesClassicTitle}</span>
+        ${t.rulesClassicDesc}
         
-        <span class="mode-title modern">▶ МОДЕРН</span>
-        Всё как в Классике, но Г-образные фигуры (пересечения) тоже дают Ульту. Ульту можно взорвать кликом ИЛИ свайпнув к ней 3 шара её цвета.
+        <span class="mode-title modern">${t.rulesModernTitle}</span>
+        ${t.rulesModernDesc}
         
-        <span class="mode-title edge">🔥 НА ПРЕДЕЛЕ</span>
-        Успейте набрать нужное количество очков за ограниченное число ходов! Ульты здесь появляются, но их может не хватить. Считайте каждый ход и не брезгуйте бустерами.
+        <span class="mode-title edge">${t.rulesEdgeTitle}</span>
+        ${t.rulesEdgeDesc}
         
-        <span class="mode-title power">🪙 МОНЕТЫ И БУСТЕРЫ</span>
-        За просмотр рекламы (кнопка 📺) дают 2 монеты. Тратьте их на Молоток, Вакуум и Ульту. Подсказка и Перемешивание тоже стоят 1 монету.
+        <span class="mode-title power">${t.rulesPowerTitle}</span>
+        ${t.rulesPowerDesc}
       </div>
     `;
     
     modalButtons.innerHTML = '';
     const btnBack = document.createElement('button');
     btnBack.className = 'btn-continue';
-    btnBack.textContent = 'Назад';
+    btnBack.textContent = t.modalBack;
     btnBack.onclick = () => {
       overlay.classList.remove('show');
       showStartMenu();
@@ -1668,7 +1756,7 @@
     overlay.classList.add('show');
     staticTitle.style.display = 'flex';
     modalTitle.style.display = 'none';
-    modalText.innerHTML = 'Выбери режим игры:';
+    modalText.innerHTML = t.modalChooseMode;
     modalButtons.innerHTML = '';
 
     const pC = loadProgress('classic');
@@ -1678,43 +1766,43 @@
     if (pC) {
       const b = document.createElement('button');
       b.className = 'btn-continue';
-      b.innerHTML = '▶ Продолжить Классик (Ур. ' + pC.level + ')';
+      b.innerHTML = t.modalContinue + ' ' + t.subtitleClassic + ' (' + t.lvl + ' ' + pC.level + ')';
       b.onclick = () => startGame('classic', false);
       modalButtons.appendChild(b);
     }
     if (pM) {
       const b = document.createElement('button');
       b.className = 'btn-continue btn-mode-modern';
-      b.innerHTML = '▶ Продолжить Модерн (Ур. ' + pM.level + ')';
+      b.innerHTML = t.modalContinue + ' ' + t.subtitleModern + ' (' + t.lvl + ' ' + pM.level + ')';
       b.onclick = () => startGame('modern', false);
       modalButtons.appendChild(b);
     }
     if (pE) {
       const b = document.createElement('button');
       b.className = 'btn-continue btn-mode-edge';
-      b.innerHTML = '▶ Продолжить На пределе (Ур. ' + pE.level + ')';
+      b.innerHTML = t.modalContinue + ' ' + t.subtitleEdge + ' (' + t.lvl + ' ' + pE.level + ')';
       b.onclick = () => startGame('edge', false);
       modalButtons.appendChild(b);
     }
 
     const b1 = document.createElement('button');
-    b1.className = 'btn-mode-classic'; b1.innerHTML = '▶ Классик';
+    b1.className = 'btn-mode-classic'; b1.innerHTML = t.modalClassic;
     b1.onclick = () => startGame('classic', true);
     modalButtons.appendChild(b1);
     
     const b2 = document.createElement('button');
-    b2.className = 'btn-mode-modern'; b2.innerHTML = '▶ Модерн';
+    b2.className = 'btn-mode-modern'; b2.innerHTML = t.modalModern;
     b2.onclick = () => startGame('modern', true);
     modalButtons.appendChild(b2);
 
     const b3 = document.createElement('button');
-    b3.className = 'btn-mode-edge'; b3.innerHTML = '🔥 На пределе';
+    b3.className = 'btn-mode-edge'; b3.innerHTML = t.modalEdge;
     b3.onclick = () => startGame('edge', true);
     modalButtons.appendChild(b3);
 
     const btnRules = document.createElement('button');
     btnRules.className = 'btn-rules';
-    btnRules.innerHTML = '📖 Правила игры';
+    btnRules.innerHTML = t.modalRulesBtn;
     btnRules.onclick = () => {
       overlay.classList.remove('show');
       showRulesMenu();
@@ -1730,9 +1818,9 @@
     mainTitle.classList.add('in-game');
     document.body.className = 'mode-' + mode;
 
-    if (mode === 'classic') subtitleText.textContent = 'КЛАССИК';
-    else if (mode === 'modern') subtitleText.textContent = 'МОДЕРН';
-    else subtitleText.textContent = 'НА ПРЕДЕЛЕ';
+    if (mode === 'classic') subtitleText.textContent = t.subtitleClassic;
+    else if (mode === 'modern') subtitleText.textContent = t.subtitleModern;
+    else subtitleText.textContent = t.subtitleEdge;
 
     const data = isNew ? null : loadProgress(mode);
 
@@ -1792,7 +1880,10 @@
     }
   });
 
-  try { showStartMenu(); } catch(e) { console.error(e); }
+  // Запуск
+  initSDK().then(() => {
+    try { showStartMenu(); } catch(e) { console.error(e); }
+  });
 })();
 </script>
 </body>
