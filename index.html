@@ -176,13 +176,38 @@
   .mode-title.modern { color: #00c8ff; text-shadow: 0 0 10px rgba(0, 200, 255, 0.5); }
   .mode-title.edge { color: #ff5500; text-shadow: 0 0 10px rgba(255, 85, 0, 0.5); }
   .mode-title.power { color: #ffd700; text-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+  
   .modal-buttons { display: flex; flex-direction: column; gap: 12px; width: 100%; }
   .modal button { width:100%; padding:16px 24px; font-size:clamp(16px, 4.5vw, 20px); font-family:'Unbounded', 'Arial Black', sans-serif; font-weight: 700; border-radius:20px; }
+  
   .btn-continue { background:linear-gradient(180deg, #ffd700 0%, #ff9500 100%); border:2px solid #fff5b3; color:#553300; }
   .btn-mode-classic { background:linear-gradient(180deg, #00e6a8 0%, #00a36c 100%); border:2px solid #a8ffdf; color:#00382a; }
   .btn-mode-modern { background:linear-gradient(180deg, #00c8ff 0%, #0055ff 100%); border:2px solid #a8f0ff; color:#002255; }
   .btn-mode-edge { background:linear-gradient(180deg, #ff3300 0%, #990000 100%); border:2px solid #ffb800; color:#fff; text-shadow:0 0 10px rgba(255,200,0,0.8); box-shadow:0 0 20px rgba(255,50,0,0.4); }
   .btn-rules { background:linear-gradient(180deg, #6610f2 0%, #3d0a8a 100%); border:2px solid #c99bff; color:#fff; }
+
+  /* ИСПРАВЛЕННАЯ КНОПКА СМЕНЫ ЯЗЫКА */
+  .modal .btn-lang {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 10;
+    box-shadow: none;
+  }
+  .modal .btn-lang:active { transform: scale(0.9); opacity: 0.7; }
 
   .game-ui { display: none; width: 100%; flex-direction: column; align-items: center; gap: 4px; }
   .game-ui.active { display: flex; }
@@ -199,7 +224,8 @@
   @media (max-width: 650px) {
     .title-wrap.in-game { margin-top: 0.5vh; margin-bottom: 0.5vh; }
     .title-wrap.in-game .game-title { font-size: clamp(18px, 5vw, 28px); }
-    .hud { display: grid; grid-template-columns: 36px 36px repeat(4, 1fr); gap: 3px; width: 98vw; padding: 0 1px; }
+    /* HUD без кнопки языка, 5 колонок (дом + 4 стата) */
+    .hud { display: grid; grid-template-columns: 36px repeat(4, 1fr); gap: 3px; width: 98vw; padding: 0 1px; }
     .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: 98vw; margin-top: 4px; }
     .controls button { padding: 6px 2px; border-radius: 10px; }
   }
@@ -237,7 +263,6 @@
 
 <div class="game-ui" id="gameUI">
   <div class="hud">
-    <button class="btn-home" id="langBtn" style="font-size: 16px;">🌐</button>
     <button class="btn-home" id="homeBtn">🏠</button>
     <div class="stat"><div class="label" data-i18n="hudLevel">Уровень</div><div class="value" id="levelVal">1</div></div>
     <div class="stat moves-stat" id="movesStat"><div class="label" data-i18n="hudMoves">Ходы</div><div class="value" id="movesVal">24</div></div>
@@ -260,6 +285,9 @@
 
 <div id="overlay">
   <div class="modal">
+    <!-- Кнопка смены языка -->
+    <button id="langBtn" class="btn-lang" title="Change language / Сменить язык">🌐</button>
+
     <div id="staticTitle" class="modal-title-wrap">
       <div class="game-title" data-i18n="gameTitle">ШАРЫ В РЯД</div>
       <div class="game-subtitle"><span data-i18n="subtitleGame">Выбор режима</span></div>
