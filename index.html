@@ -30,6 +30,21 @@
     vkBridge.send('VKWebAppInit')
       .then(data => console.log('VK Bridge init OK:', data))
       .catch(err => console.error('VK Bridge init FAILED:', err));
+
+    /* VK Мини-апп, десктопная vk.com: просим у ВК окно пошире и подлиннее.
+       Width: 600..1000 (макс. 1000), height: до 4050 (в кабинете разработчика — «Размер окна сервиса»).
+       Чем выше окно, тем крупнее всё в игре (ПК-режим масштабируется от высоты).
+       Вызываем только на desktop_web — на телефонах/планшетах (mobile_*) ничего не трогаем. */
+    try {
+      var vkPlatform = (location.search.match(/[?&]vk_platform=([^&]+)/) || [])[1] || '';
+      if (vkPlatform === 'desktop_web') {
+        var avail = (window.screen && window.screen.availHeight) ? window.screen.availHeight : 800;
+        var targetH = Math.round(Math.max(720, Math.min(1000, avail - 160)));
+        vkBridge.send('VKWebAppResizeWindow', { width: 1000, height: targetH })
+          .then(function (r) { console.log('VK ResizeWindow OK:', r); })
+          .catch(function (e) { console.warn('VK ResizeWindow skipped:', e); });
+      }
+    } catch (e) { console.warn('VK ResizeWindow error:', e); }
   } else {
     console.error('VK Bridge library not loaded!');
   }
@@ -222,8 +237,8 @@
 
   /* Плашка режима+таймер под логотипом (в свободной полосе y 205..241) */
   html.pc-menu body.playing .title-wrap { top: calc(var(--gb-top) + var(--gb-h) * 0.2235); }
-  html.pc-menu body.playing .title-wrap .game-subtitle .mode-name { font-size: clamp(8px, 0.55vw, 11px); letter-spacing: .10em; }
-  html.pc-menu body.playing .title-wrap .game-subtitle .time-line { font-size: clamp(9px, 0.72vw, 14px); }
+  html.pc-menu body.playing .title-wrap .game-subtitle .mode-name { font-size: clamp(9px, 0.60vw, 12px); letter-spacing: .10em; }
+  html.pc-menu body.playing .title-wrap .game-subtitle .time-line { font-size: clamp(10px, 0.78vw, 15px); }
 
   /* ВЕРХНИЕ ПАНЕЛИ: ровно по нарисованным кауполам */
   html.pc-menu body.playing .hud { top:25.83%; height:4.07%; }
@@ -235,7 +250,7 @@
   html.pc-menu body.playing .stat-goal     { left:51.84%; width:5.81%; }
   html.pc-menu body.playing .stat-coins    { left:57.94%; width:5.46%; }
   html.pc-menu body.playing .hud .label { font-size: clamp(7px, 0.55vw, 12px); }
-  html.pc-menu body.playing .hud .value { font-size: clamp(11px, 0.88vw, 21px); }
+  html.pc-menu body.playing .hud .value { font-size: clamp(11px, 0.95vw, 22px); }
   html.pc-menu body.playing .moves-stat .label { font-size: clamp(5px, 0.44vw, 9px); }
   html.pc-menu body.playing .moves-stat .value { font-size: clamp(9px, 0.66vw, 15px); }
 
@@ -250,9 +265,9 @@
   html.pc-menu body.playing .controls button:nth-child(4) { left:50.24%; width:4.15%; }
   html.pc-menu body.playing .controls button:nth-child(5) { left:54.69%; width:4.03%; }
   html.pc-menu body.playing .controls button:nth-child(6) { left:59.01%; width:4.39%; }
-  html.pc-menu body.playing .controls button .btn-icon  { font-size: clamp(13px, 1.05vw, 21px); }
-  html.pc-menu body.playing .controls button .btn-label { font-size: clamp(7px, 0.50vw, 10px); }
-  html.pc-menu body.playing .controls button .btn-price { font-size: clamp(6px, 0.42vw, 9px); }
+  html.pc-menu body.playing .controls button .btn-icon  { font-size: clamp(16px, 1.15vw, 24px); }
+  html.pc-menu body.playing .controls button .btn-label { font-size: clamp(9.5px, 0.56vw, 13px); }
+  html.pc-menu body.playing .controls button .btn-price { font-size: clamp(8px, 0.46vw, 11px); }
   /* АД-кнопка: форма под нарисованную кауполу (скруглением), как у остальных кнопок */
   html.pc-menu body.playing .controls .btn-ad { background:linear-gradient(180deg,#ff2a99 0%,#c000ff 100%); border:1.5px solid rgba(190,220,255,.4); border-radius:20% / 19%; box-shadow: inset 0 0 14px rgba(255,255,255,.25), 0 0 12px rgba(255,60,200,.45); }
 
@@ -4327,7 +4342,7 @@
     } catch (e) {}
   })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66bc22aadcab8ee',t:'MTc5NjczMjc4Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66bc22aadcab8ee',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66bd86c79ceb8ee',t:'MTc5NjczMzY5OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66bd86c79ceb8ee',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
 nt.body, { childList: true, subtree: true, characterData: true });
       paint(document.body);
