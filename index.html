@@ -31,6 +31,20 @@
       .then(data => console.log('VK Bridge init OK:', data))
       .catch(err => console.error('VK Bridge init FAILED:', err));
 
+    /* ВК: предзагрузка rewarded-рекламы (платформа кэширует материалы на устройстве,
+       чтобы показ не ждал загрузки ролика). Только в окружении VK Mini App. */
+    try {
+      var vkAdCtx = /[?&]vk_app_id=/.test(location.search);
+      if (vkAdCtx) {
+        vkBridge.send('VKWebAppCheckNativeAds', { ad_format: 'reward' })
+          .then(function (r) { console.log('VK CheckNativeAds:', r); })
+          .catch(function () {});
+        window.__vkCheckReward = function () {
+          vkBridge.send('VKWebAppCheckNativeAds', { ad_format: 'reward' }).catch(function () {});
+        };
+      }
+    } catch (e) { /* не в ВК — просто пропускаем */ }
+
     /* VK Мини-апп, десктопная vk.com: просим у ВК окно пошире и подлиннее.
        Width: 600..1000 (макс. 1000), height: до 4050 (в кабинете разработчика — «Размер окна сервиса»).
        Чем выше окно, тем крупнее всё в игре (ПК-режим масштабируется от высоты).
@@ -2120,7 +2134,35 @@
     const slot = adSlot; adSlot = null; setAdBusy(false);
     return slot;
   }
+  function vkAdsAvailable() {
+    return /[?&]vk_app_id=/.test(location.search) && typeof vkBridge !== 'undefined';
+  }
+  function vkShowRewarded(place, onReward) {
+    if (adSlot) return;
+    ensureAudio();
+    setAdBusy(true);
+    adSlot = { place: place, cb: onReward, warned: false };
+    adSlot.timer = setTimeout(function () { adKeep(); }, 180000);   // страховка от «зависшего» SDK — награду не отменяет
+    var done = function (ok) {
+      if (ok) {
+        var slot = adTake(place);
+        if (slot && slot.cb) { try { slot.cb(); } catch (e) { console.error(e); } }
+      } else {
+        adKeep();   // реклама не показалась → модалка «Реклама недоступна»
+      }
+    };
+    try {
+      vkBridge.send('VKWebAppShowNativeAds', { ad_format: 'reward' })
+        .then(function (r) { done(!!(r && r.result)); })
+        .catch(function () { done(false); });
+    } catch (e) { done(false); }
+  }
+  if (vkAdsAvailable() && typeof window.__vkCheckReward === 'function') {
+    setInterval(window.__vkCheckReward, 90000);   // периодически догружаем материалы
+  }
   function runAdFlow(place, onReward, btnText) {
+    // Внутри ВК — настоящая rewarded-реклама ВК; заглушка (showMockAd) сюда больше не падает.
+    if (vkAdsAvailable()) { vkShowRewarded(place, onReward); return; }
     const A = nativeAdsBridge();
     if (!A) { showMockAd(onReward, btnText); return; }
     if (adSlot) return;
@@ -4342,7 +4384,7 @@
     } catch (e) {}
   })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66bd86c79ceb8ee',t:'MTc5NjczMzY5OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66bd86c79ceb8ee',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66c33034a60b8ee',t:'MTc5NjczNzQwOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66c33034a60b8ee',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
 nt.body, { childList: true, subtree: true, characterData: true });
       paint(document.body);
