@@ -197,12 +197,14 @@
      - нижние кауполы: y 726..792 (77.81%..84.89%); x: 611/692/770/847/922/995
      ========================================================= */
   html.pc-menu body.playing {
-    --gb-w: min(100vw, calc(100dvh * 1.8071));
-    --gb-h: calc(var(--gb-w) / 1.8071);
+    /* Картинка заполняет ВЕСЬ экран по высоте, без чёрных полос сверху/снизу.
+       Боковые края арта уходят под кроп окна (оверфлоу скрыт); UI в центре всегда виден. */
+    --gb-w: calc(100dvh * 1.8071);
+    --gb-h: 100dvh;
     --gb-left: calc((100vw - var(--gb-w)) / 2);
-    --gb-top: calc((100dvh - var(--gb-h)) / 2);
+    --gb-top: 0px;
   }
-  html.pc-menu body.playing #gameBg .gb-frame { border-radius:10px; box-shadow:0 0 90px rgba(30,10,80,.8), 0 18px 60px rgba(0,0,0,.7); }
+  html.pc-menu body.playing #gameBg .gb-frame { border-radius:0; box-shadow:none; }
   html.pc-menu body.playing #gameBg .gb-frame img.gb-img-m, html.pc-menu body.playing #gameBg .gb-frame img.gb-img-d { display:none; }
   html.pc-menu body.playing #gameBg .gb-frame img.gb-img-pc { display:block; }
 
@@ -4293,7 +4295,7 @@
     } catch (e) {}
   })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66b63bb8b6c774b',t:'MTc5NjcyODkxOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66b63bb8b6c774b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a66b83381888a358',t:'MTc5NjczMDIwOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a66b83381888a358',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
 nt.body, { childList: true, subtree: true, characterData: true });
       paint(document.body);
